@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Bubble Sort Visualizer</title>
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+}
+
+.container{
+    width:90%;
+    margin:auto;
+    text-align:center;
+}
+
+h1{
+    color:white;
+    margin:20px 0;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    margin:20px auto;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+
+button{
+    padding:10px 18px;
+    margin:6px;
+    border:none;
+    border-radius:6px;
+    background:#4e73df;
+    color:white;
+    cursor:pointer;
+}
+button:hover{
+    background:#2e59d9;
+}
+
+/* Reduced graph size */
+#bars{
+    height:220px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    margin:20px 0;   /* FIXED */
+    overflow:hidden; /* prevents overflow */
+}
+.bar{
+    width:30px;
+    margin:4px;
+    background:#4e73df;
+    color:white;
+    font-size:12px;
+    text-align:center;
+    border-radius:6px 6px 0 0;
+    transition: all 0.3s ease;
+}
+
+.legend{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-top:20px;
+}
+
+.legend div{
+    padding:8px 12px;
+    border-radius:6px;
+    color:white;
+}
+
+#explain{
+    display:none;
+    text-align:left;
+}
+
+pre{
+    background:#f4f4f4;
+    padding:15px;
+    border-radius:8px;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Bubble Sort Visualizer</h1>
+
+<!-- Top Back to Home Button -->
+<div style="margin:20px 0;">
+  <button onclick="window.location.href='home.html'">
+    <i class="bi bi-house-door-fill"></i> Back to Home
+  </button>
+</div>
+
+
+<div class="card">
+
+<input id="numbers" placeholder="Enter numbers e.g. 5,3,8,1">
+<button onclick="setArray()">Set</button>
+<button onclick="randomArray()">Random</button>
+
+<br><br>
+
+<button onclick="start()">Start</button>
+<button onclick="pause()">Pause</button>
+<button onclick="reset()">Restart</button>
+
+<br><br>
+
+Speed:
+<input type="range" id="speed" min="200" max="1000" value="600">
+
+<!-- GRAPH -->
+<div id="bars"></div>
+
+<!-- STATUS TEXT -->
+<div id="statusText" style="margin-top:15px; font-weight:bold;"></div>
+
+<br>
+<button onclick="toggleExplanation()">Show Explanation</button>
+
+<!-- Legend -->
+<div class="legend">
+<div style="background:#4e73df;">Blue - Unsorted</div>
+<div style="background:orange;">Orange - Comparing</div>
+<div style="background:red;">Red - Swapping</div>
+<div style="background:green;">Green - Sorted</div>
+</div>
+
+</div>
+
+<!-- Explanation -->
+<div class="card" id="explain">
+
+<h2>📘 Bubble Sort Algorithm Explanation</h2>
+
+<p>
+Bubble Sort is a simple sorting algorithm that repeatedly compares adjacent elements
+and swaps them if they are in the wrong order.
+</p>
+
+<h3>⚙️ How the Algorithm Works</h3>
+
+<ol>
+
+<li>
+The algorithm starts from the first element (index 0).
+</li>
+
+<li>
+It compares the current element with the next element.
+<br>
+👉 This is shown in the visualization using <b style="color:orange;">orange bars</b>.
+</li>
+
+<li>
+If the left element is greater than the right element:
+<br>
+👉 They are swapped (shown using <b style="color:red;">red bars</b>)
+<br>
+👉 Smaller value moves left, larger moves right
+</li>
+
+<li>
+If the left element is smaller:
+<br>
+👉 No swap is performed
+<br>
+👉 The algorithm simply moves to the next pair
+</li>
+
+<li>
+After one complete pass:
+<br>
+👉 The largest element reaches the end
+<br>
+👉 That element is marked <b style="color:green;">green</b> (sorted position)
+</li>
+
+<li>
+The algorithm repeats the process for the remaining unsorted elements
+<br>
+👉 It ignores the already sorted (green) elements
+</li>
+
+<li>
+This continues until all elements are sorted
+</li>
+
+</ol>
+
+---
+
+<h3>🔁 Important Concept</h3>
+
+<p>
+After each pass, the largest unsorted element "bubbles up" to its correct position.
+That’s why it is called <b>Bubble Sort</b>.
+</p>
+
+---
+
+<h3>📜 Pseudo Code</h3>
+
+<pre>
+for i = 0 to n-1
+  for j = 0 to n-i-1
+    if arr[j] > arr[j+1]
+       swap(arr[j], arr[j+1])
+</pre>
+
+---
+
+<h3>⏱ Time Complexity</h3>
+
+<ul>
+<li><b>Best Case:</b> O(n) (already sorted)</li>
+<li><b>Average Case:</b> O(n²)</li>
+<li><b>Worst Case:</b> O(n²)</li>
+</ul>
+
+
+<h3>🧠 Simple Understanding</h3>
+
+<p>
+Each round pushes the biggest number to the end — like a bubble rising up.
+</p>
+
+</div>
+
+</div>
+
+<script>
+let scale = 1;
+let arr=[];
+let running=false;
+let paused=false;
+
+function sleep(ms){
+    return new Promise(r=>setTimeout(r,ms));
+}
+
+function getDelay(){
+    return parseInt(document.getElementById("speed").value);
+}
+
+function setArray(){
+    let input=document.getElementById("numbers").value;
+    if(!input) return;
+    arr=input.split(",").map(Number);
+    draw();
+}
+
+function randomArray(){
+    arr=[];
+    for(let i=0;i<8;i++){
+        arr.push(Math.floor(Math.random()*50)+10);
+    }
+    draw();
+}
+
+function draw(){
+    let bars=document.getElementById("bars");
+    bars.innerHTML="";
+    let maxHeight = Math.max(...arr) * 10;
+    let containerHeight = 220;
+scale = maxHeight > containerHeight ? containerHeight / maxHeight : 1;
+    arr.forEach(v=>{
+        let d=document.createElement("div");
+        d.className="bar";
+        d.style.height=(v*10*scale)+"px";
+        d.innerText=v;
+        bars.appendChild(d);
+    });
+}
+
+async function start(){
+
+    if(running || arr.length===0) return;
+    running=true;
+
+    let bars=document.getElementsByClassName("bar");
+
+    for(let i=0;i<arr.length;i++){
+        for(let j=0;j<arr.length-i-1;j++){
+
+            while(paused) await sleep(100);
+
+            let delay=getDelay();
+
+            // COMPARISON MESSAGE
+            bars[j].style.background="orange";
+            bars[j+1].style.background="orange";
+
+            document.getElementById("statusText").innerText =
+            "Comparing: " + arr[j] + " > " + arr[j+1] + " ? → " +
+            (arr[j] > arr[j+1] ? "YES (Swap needed)" : "NO (No swap)");
+
+            await sleep(delay);
+
+            if(arr[j]>arr[j+1]){
+
+                // SWAP MESSAGE
+                bars[j].style.background="red";
+                bars[j+1].style.background="red";
+
+                document.getElementById("statusText").innerText =
+                "Swapping: " + arr[j] + " and " + arr[j+1] +
+                " → placing smaller on left, larger on right";
+
+                await sleep(delay);
+
+                let temp=arr[j];
+                arr[j]=arr[j+1];
+                arr[j+1]=temp;
+
+                // Update bar heights and text instead of redrawing all bars
+                bars[j].style.height = (arr[j]*10*scale) + "px";
+                bars[j].innerText = arr[j];
+                bars[j+1].style.height = (arr[j+1]*10*scale) + "px";
+                bars[j+1].innerText = arr[j+1];
+
+            } else {
+
+                // NO SWAP MESSAGE
+                document.getElementById("statusText").innerText =
+                "No swap: " + arr[j] + " is already smaller than " + arr[j+1];
+
+                await sleep(delay);
+            }
+
+            bars[j].style.background="#4e73df";
+            bars[j+1].style.background="#4e73df";
+        }
+
+        // SORTED MESSAGE
+        bars[arr.length-i-1].style.background="green";
+        document.getElementById("statusText").innerText =
+        arr[arr.length-i-1] + " is now fixed at correct position (sorted)";
+    }
+
+    document.getElementById("statusText").innerText="Sorting Completed!";
+    running=false;
+}
+
+function pause(){
+    paused=!paused;
+}
+
+function reset(){
+    location.reload();
+}
+
+function toggleExplanation(){
+    let e=document.getElementById("explain");
+    e.style.display = e.style.display==="none" ? "block" : "none";
+}
+
+</script>
+
+</body>
+</html>

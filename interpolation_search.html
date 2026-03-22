@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Interpolation Search Visualizer</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+}
+.container{width:90%;margin:auto;text-align:center;}
+h1{color:white;margin:20px 0;}
+.card{
+    background:white;
+    padding:25px;
+    margin:20px auto;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+button{
+    padding:10px 18px;
+    margin:6px;
+    border:none;
+    border-radius:6px;
+    background:#4e73df;
+    color:white;
+}
+#bars{
+    height:220px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    margin-top:200px;
+}
+.bar{
+    width:30px;
+    margin:4px;
+    background:#4e73df;
+    color:white;
+    text-align:center;
+}
+.legend{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:20px;
+}
+.legend div{padding:8px 12px;border-radius:6px;color:white;}
+#explain{display:none;text-align:left;}
+pre{background:#f4f4f4;padding:15px;border-radius:8px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Interpolation Search Visualizer</h1>
+
+<!-- Top Back to Home Button -->
+<div style="margin:20px 0;">
+  <button onclick="window.location.href='home.html'">
+    <i class="bi bi-house-door-fill"></i> Back to Home
+  </button>
+</div>
+
+
+<div class="card">
+
+<input id="numbers" placeholder="Enter numbers e.g. 5,3,8,1">
+<button onclick="setArray()">Set</button>
+<button onclick="randomArray()">Random</button>
+
+<br><br>
+<input id="target" placeholder="Enter value to search">
+<button onclick="start()">Start</button>
+<button onclick="pause()">Pause</button>
+<button onclick="reset()">Restart</button>
+
+<br><br>
+
+Speed:
+<input type="range" id="speed" min="10" max="1500" value="600">
+
+<div id="bars"></div>
+
+<div id="statusText" style="margin-top:15px; font-weight:bold;"></div>
+
+<br>
+<button onclick="toggleExplanation()">Show Explanation</button>
+
+<div class="legend">
+<div style="background:#4e73df;">Array</div>
+<div style="background:orange;">Estimated Position</div>
+<div style="background:red;">Discarded</div>
+<div style="background:green;">Found</div>
+<div style="background:purple;">Search Range</div>
+</div>
+
+</div>
+
+<div class="card" id="explain">
+
+<h2>📘 Interpolation Search Explanation</h2>
+
+<p>
+Interpolation Search improves Binary Search by estimating the position
+based on value distribution.
+</p>
+
+<h3>Steps:</h3>
+<ol>
+<li>Sort the array</li>
+<li>Estimate position using formula</li>
+<li>Compare with target</li>
+<li>Adjust range accordingly</li>
+</ol>
+
+<h3>Pseudocode:</h3>
+<pre>
+pos = low + ((target - arr[low]) * (high - low)) / (arr[high] - arr[low])
+</pre>
+
+<h3>Complexity:</h3>
+<ul>
+<li>Best: O(log log n)</li>
+<li>Worst: O(n)</li>
+</ul>
+
+</div>
+
+</div>
+
+<script>
+
+let arr=[];
+let running=false;
+let paused=false;
+
+let bars = document.getElementById("bars");
+let numbers = document.getElementById("numbers");
+let statusText = document.getElementById("statusText");
+let explain = document.getElementById("explain");
+let speed = document.getElementById("speed");
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function getDelay(){ return parseInt(speed.value); }
+
+function setArray(){
+    arr=numbers.value.split(",").map(Number);
+    arr.sort((a,b)=>a-b);
+    draw();
+}
+
+function randomArray(){
+    arr=[];
+    for(let i=0;i<8;i++) arr.push(Math.floor(Math.random()*50)+10);
+    arr.sort((a,b)=>a-b);
+    draw();
+}
+
+function draw(){
+    bars.innerHTML="";
+    let maxHeight = Math.max(...arr) * 10;
+    let containerHeight = 220;
+    let scale = maxHeight > containerHeight ? containerHeight / maxHeight : 1;
+    arr.forEach(v=>{
+        let d=document.createElement("div");
+        d.className="bar";
+        d.style.height=(v*10*scale)+"px";
+        d.innerText=v;
+        bars.appendChild(d);
+    });
+}
+
+async function start(){
+
+if(running || arr.length===0) return;
+running=true;
+
+let target = parseInt(document.getElementById("target").value);
+
+if(isNaN(target)){
+    alert("Please enter a value to search");
+    running=false;
+    return;
+}
+
+
+let low=0, high=arr.length-1;
+let barsEl=document.getElementsByClassName("bar");
+
+while(low<=high && target>=arr[low] && target<=arr[high]){
+
+    while(paused) await sleep(100);
+
+    let pos;
+    if (arr[high] === arr[low]) {
+        pos = low;  // If all elements in range are equal, check at low
+    } else {
+        pos = Math.floor(
+            low + ((target - arr[low]) * (high - low)) / (arr[high] - arr[low])
+        );
+    }
+
+    // highlight range
+    for(let i=low;i<=high;i++){
+        barsEl[i].style.background="purple";
+    }
+
+    barsEl[pos].style.background="orange";
+
+    statusText.innerText =
+    "Estimated position = " + pos +
+    " → Checking value " + arr[pos] +
+    " against target " + target;
+
+    await sleep(getDelay());
+
+    if(arr[pos] === target){
+
+        barsEl[pos].style.background="green";
+
+        statusText.innerText =
+        "FOUND! " + target + " at index " + pos;
+
+        running=false;
+        return;
+    }
+
+    if(arr[pos] < target){
+
+        statusText.innerText =
+        arr[pos] + " < " + target +
+        " → Target lies to RIGHT → Discard left part";
+
+        for(let i=low;i<=pos;i++){
+            barsEl[i].style.background="red";
+        }
+
+        low = pos + 1;
+
+    } else {
+
+        statusText.innerText =
+        arr[pos] + " > " + target +
+        " → Target lies to LEFT → Discard right part";
+
+        for(let i=pos;i<=high;i++){
+            barsEl[i].style.background="red";
+        }
+
+        high = pos - 1;
+    }
+
+    await sleep(getDelay());
+    draw();
+    barsEl=document.getElementsByClassName("bar");
+}
+
+statusText.innerText="Element not found";
+running=false;
+}
+
+function pause(){ paused=!paused; }
+function reset(){ location.reload(); }
+function toggleExplanation(){
+    explain.style.display = explain.style.display==="none"?"block":"none";
+}
+
+</script>
+
+</body>
+</html>

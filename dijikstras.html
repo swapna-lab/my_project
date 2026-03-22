@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dijkstra Visualizer</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+}
+.container{text-align:center;width:90%;margin:auto;}
+h1{color:white;margin:20px 0;}
+.card{
+    background:white;
+    padding:20px;
+    margin:20px auto;
+    border-radius:12px;
+}
+
+/* GRAPH NODES */
+#graph{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-top:80px;
+}
+.node{
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    background:#4e73df;
+    color:white;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    margin:15px;
+    font-size:12px;
+}
+
+.legend{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:20px;
+}
+.legend div{
+    padding:8px 12px;
+    border-radius:6px;
+    color:white;
+}
+
+#explain{display:none;text-align:left;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- Top Back to Home Button -->
+<div style="margin:20px 0;">
+  <button onclick="window.location.href='home.html'">
+    <i class="bi bi-house-door-fill"></i> Back to Home
+  </button>
+</div>
+
+<h1>Dijkstra Visualizer</h1>
+
+<div class="card">
+
+<button onclick="start()">Start</button>
+<button onclick="pause()">Pause</button>
+<button onclick="reset()">Restart</button>
+
+<br><br>
+
+Speed:
+<input type="range" id="speed" min="10" max="1200" value="700">
+
+<div id="graph"></div>
+
+<div id="statusText" style="margin-top:20px;font-weight:bold;"></div>
+
+<br>
+<button onclick="toggleExplanation()">Show Explanation</button>
+
+<div class="legend">
+<div style="background:#4e73df;">Unvisited</div>
+<div style="background:orange;">Current Node</div>
+<div style="background:red;">Relaxing Edge</div>
+<div style="background:green;">Finalized</div>
+</div>
+
+</div>
+
+<div class="card" id="explain">
+
+<h2>📘 Dijkstra’s Algorithm</h2>
+
+<p>
+Finds shortest path from a source node to all other nodes using greedy approach.
+</p>
+
+<h3>Steps:</h3>
+<ol>
+<li>Set distance of source = 0</li>
+<li>Pick node with smallest distance</li>
+<li>Update neighbors (relaxation)</li>
+<li>Repeat</li>
+</ol>
+
+<h3>Pseudocode:</h3>
+<pre>
+dist[source]=0
+repeat:
+  pick min distance node
+  update neighbors
+</pre>
+
+<h3>Concept:</h3>
+<p>
+Relaxation = checking if a shorter path exists
+</p>
+
+</div>
+
+</div>
+
+<script>
+
+let running=false;
+let paused=false;
+
+let graphDiv = document.getElementById("graph");
+let statusText = document.getElementById("statusText");
+let explain = document.getElementById("explain");
+let speed = document.getElementById("speed");
+
+// weighted graph
+let graph={
+    0:{1:4,2:1},
+    1:{3:1},
+    2:{1:2,3:5},
+    3:{}
+};
+
+let dist={};
+let visited={};
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function getDelay(){ return parseInt(speed.value); }
+
+function draw(){
+    graphDiv.innerHTML="";
+    for(let i in graph){
+        let d=document.createElement("div");
+        d.className="node";
+        d.id="node"+i;
+        d.innerHTML = i + "<br>∞";
+        graphDiv.appendChild(d);
+    }
+}
+
+async function start(){
+
+if(running) return;
+running=true;
+
+for(let i in graph){
+    dist[i]=Infinity;
+    visited[i]=false;
+}
+
+dist[0]=0;
+updateUI();
+
+while(true){
+
+    while(paused) await sleep(100);
+
+    let minNode=null;
+
+    for(let i in graph){
+        if(!visited[i] && (minNode===null || dist[i]<dist[minNode])){
+            minNode=i;
+        }
+    }
+
+    if(minNode===null) break;
+
+    let el=document.getElementById("node"+minNode);
+    el.style.background="orange";
+
+    statusText.innerText =
+    "Selecting node " + minNode +
+    " with minimum distance = " + dist[minNode];
+
+    await sleep(getDelay());
+
+    visited[minNode]=true;
+    el.style.background="green";
+
+    for(let nei in graph[minNode]){
+
+        let weight=graph[minNode][nei];
+
+        let newDist = dist[minNode] + weight;
+
+        document.getElementById("node"+nei).style.background="red";
+
+        statusText.innerText =
+        "Checking path: " + minNode + " → " + nei +
+        " (weight " + weight + ") → New distance = " +
+        dist[minNode] + " + " + weight + " = " + newDist;
+
+        await sleep(getDelay());
+
+        if(newDist < dist[nei]){
+
+            statusText.innerText =
+            "Update: " + newDist +
+            " < " + dist[nei] +
+            " → Updating shortest distance of node " + nei;
+
+            dist[nei]=newDist;
+
+        } else {
+
+            statusText.innerText =
+            "No update: existing distance " + dist[nei] +
+            " is smaller";
+        }
+
+        await sleep(getDelay());
+        updateUI();
+    }
+}
+
+statusText.innerText="Shortest paths calculated!";
+running=false;
+}
+
+function updateUI(){
+    for(let i in dist){
+        let val = dist[i]===Infinity ? "∞" : dist[i];
+        document.getElementById("node"+i).innerHTML = i + "<br>" + val;
+    }
+}
+
+function pause(){ paused=!paused; }
+function reset(){ location.reload(); }
+function toggleExplanation(){
+    explain.style.display = explain.style.display==="none"?"block":"none";
+}
+
+window.onload=draw;
+
+</script>
+
+</body>
+</html>

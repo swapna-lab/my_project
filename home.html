@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AlgoVisualization</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+body {
+    background: linear-gradient(to right, #4e73df, #1cc88a);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.navbar {
+    background-color: #ffffff;
+}
+
+.logo-icon {
+    font-size: 30px;
+    color: #4e73df;
+}
+
+.hero-section {
+    text-align: center;
+    padding: 60px 20px;
+    color: white;
+}
+
+.section-title{
+    margin-top:50px;
+    margin-bottom:25px;
+    font-weight:bold;
+    color:white;
+    text-align:center;
+}
+
+.algorithm-card .card{
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 15px;
+    transition: 0.3s;
+    border: none;
+}
+
+.algorithm-card .card:hover{
+    transform: translateY(-8px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+.btn-select {
+    background-color: #4e73df;
+    color: white;
+    border-radius: 20px;
+}
+
+.btn-select:hover {
+    background-color: #2e59d9;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg shadow-sm">
+<div class="container">
+    <a class="navbar-brand fw-bold" href="#">
+        <i class="bi bi-diagram-3-fill logo-icon"></i> AlgoVisualization
+    </a>
+
+    <form class="d-flex">
+        <input class="form-control me-2" type="search" 
+        placeholder="Search algorithm..." id="searchInput">
+    </form>
+</div>
+</nav>
+
+<!-- Hero -->
+<div class="hero-section">
+    <h1 class="fw-bold">Visualize Algorithms Easily</h1>
+    <p>Learn, Explore and Understand Algorithms through Interactive Visualization</p>
+</div>
+
+<div class="container mb-5">
+
+<!-- Sorting -->
+<h3 class="section-title">Sorting Algorithms</h3>
+<div class="row g-4">
+
+<div class="col-md-4 algorithm-card">
+<div class="card p-4">
+<div>
+<h5>Bubble Sort</h5>
+<p>Swaps adjacent elements repeatedly.</p>
+<p><strong>Time:</strong> O(n²)</p>
+</div>
+<a href="bubble_sort.html" class="btn btn-select mt-3">Visualize</a>
+</div>
+</div>
+
+<div class="col-md-4 algorithm-card">
+<div class="card p-4">
+<div>
+<h5>Selection Sort</h5>
+<p>Selects minimum and places correctly.</p>
+<p><strong>Time:</strong> O(n²)</p>
+</div>
+<a href="selection_sort.html" class="btn btn-select mt-3">Visualize</a>
+</div>
+</div>
+
+<div class="col-md-4 algorithm-card">
+<div class="card p-4">
+<div>
+<h5>Insertion Sort</h5>
+<p>Builds sorted array step by step.</p>
+<p><strong>Time:</strong> O(n²)</p>
+</div>
+<a href="insertion_sort.html" class="btn btn-select mt-3">Visualize</a>
+</div>
+</div>
+
+<div class="col-md-4 algorithm-card">
+<div class="card p-4">
+<div>
+<h5>Merge Sort</h5>
+<p>Divide and conquer method.</p>
+<p><strong>Time:</strong> O(n log n)</p>
+</div>
+<a href="merge_sort.html" class="btn btn-select mt-3">Visualize</a>
+</div>
+</div>
+
+<div class="col-md-4 algorithm-card">
+<div class="card p-4">
+<div>
+<h5>Quick Sort</h5>
+<p>Uses pivot for partitioning.</p>
+<p><strong>Time:</strong> O(n log n)</p>
+</div>
+<a href="quick_sort.html" class="btn btn-select mt-3">Visualize</a>
+</div>
+</div>
+
+<div class="col-md-4 algorithm-card">
+<div class="card p-4">
+<div>
+<h5>Heap Sort</h5>
+<p>Uses heap data structure.</p>
+<p><strong>Time:</strong> O(n log n)</p>
+</div>
+<a href="heap_sort.html" class="btn btn-select mt-3">Visualize</a>
+</div>
+</div>
+
+</div>
+
+<!-- Searching -->
+<h3 class="section-title">Searching Algorithms</h3>
+<div class="row g-4">
+
+<div class="col-md-4 algorithm-card">
+<div class="card p-4">
+<div>
+<h5>Linear Search</h5>
+<p>Checks elements one by one.</p>
+<p><strong>Time:</strong> O(n)</p>
+</div>
+<a href="linear_search.html" class="btn btn-select mt-3">Visualize</a>
+</div>
+</div>
+
+<div class="col-md-4 algorithm-card">
+<div class="card p-4">
+<div>
+<h5>Binary Search</h5>
+<p>Searches in sorted array.</p>
+<p><strong>Time:</strong> O(log n)</p>
+</div>
+<a href="binary_search.html" class="btn btn-select mt-3">Visualize</a>
+</div>
+</div>
+
+<div class="col-md-4 algorithm-card">
+<div class="card p-4">
+<div>
+<h5>Jump Search</h5>
+<p>Searches in blocks.</p>
+<p><strong>Time:</strong> O(√n)</p>
+</div>
+<a href="jump_search.html" class="btn btn-select mt-3">Visualize</a>
+</div>
+</div>
+
+<div class="col-md-4 algorithm-card">
+  <div class="card p-4">
+    <div>
+      <h5>Interpolation Search</h5>
+      <p>Improved search for uniformly distributed sorted arrays.</p>
+      <p><strong>Time:</strong> O(log log n) on average, O(n) worst case</p>
+    </div>
+    <a href="interpolation_search.html" class="btn btn-select mt-3">Visualize</a>
+  </div>
+</div>
+
+</div>
+
+<!-- Page Replacement -->
+<h3 class="section-title">Page Replacement</h3>
+<div class="row g-4">
+
+  <div class="col-md-4 algorithm-card">
+    <div class="card p-4">
+      <div>
+        <h5>FIFO</h5>
+        <p>First-In First-Out page replacement algorithm.</p>
+        <p><strong>Time:</strong> O(n)</p>
+      </div>
+      <a href="Fifo_pagereplacement.html" class="btn btn-select mt-3">Visualize</a>
+    </div>
+  </div>
+
+  <div class="col-md-4 algorithm-card">
+    <div class="card p-4">
+      <div>
+        <h5>LRU</h5>
+        <p>Least Recently Used page replacement algorithm.</p>
+        <p><strong>Time:</strong> O(n)</p>
+      </div>
+      <a href="Lru_pagereplacement.html" class="btn btn-select mt-3">Visualize</a>
+    </div>
+  </div>
+
+  <div class="col-md-4 algorithm-card">
+    <div class="card p-4">
+      <div>
+        <h5>Optimal</h5>
+        <p>Replaces the page that will not be used for the longest future time.</p>
+        <p><strong>Time:</strong> O(n)</p>
+      </div>
+      <a href="optimal_page.html" class="btn btn-select mt-3">Visualize</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- Graph -->
+<h3 class="section-title">Graph Algorithms</h3>
+<div class="row g-4">
+
+  <div class="col-md-4 algorithm-card">
+    <div class="card p-4">
+      <div>
+        <h5>BFS</h5>
+        <p>Breadth-First Search explores neighbors level by level.</p>
+        <p><strong>Time:</strong> O(V + E)</p>
+      </div>
+      <a href="bfs.html" class="btn btn-select mt-3">Visualize</a>
+    </div>
+  </div>
+
+  <div class="col-md-4 algorithm-card">
+    <div class="card p-4">
+      <div>
+        <h5>DFS</h5>
+        <p>Depth-First Search explores paths deeply before backtracking.</p>
+        <p><strong>Time:</strong> O(V + E)</p>
+      </div>
+      <a href="dfs.html" class="btn btn-select mt-3">Visualize</a>
+    </div>
+  </div>
+
+  <div class="col-md-4 algorithm-card">
+    <div class="card p-4">
+      <div>
+        <h5>Dijkstra</h5>
+        <p>Finds shortest paths from a source in weighted graphs.</p>
+        <p><strong>Time:</strong> O(V²) or O((V + E) log V) with heap</p>
+      </div>
+      <a href="dijikstras.html" class="btn btn-select mt-3">Visualize</a>
+    </div>
+  </div>
+
+  <div class="col-md-4 algorithm-card">
+    <div class="card p-4">
+      <div>
+        <h5>Prim's</h5>
+        <p>Minimum Spanning Tree using greedy approach.</p>
+        <p><strong>Time:</strong> O(V²) or O(E log V) with heap</p>
+      </div>
+      <a href="prims.html" class="btn btn-select mt-3">Visualize</a>
+    </div>
+  </div>
+
+  <div class="col-md-4 algorithm-card">
+    <div class="card p-4">
+      <div>
+        <h5>Kruskal</h5>
+        <p>Minimum Spanning Tree using edge sorting.</p>
+        <p><strong>Time:</strong> O(E log E)</p>
+      </div>
+      <a href="kruskal.html" class="btn btn-select mt-3">Visualize</a>
+    </div>
+  </div>
+
+  <div class="col-md-4 algorithm-card">
+    <div class="card p-4">
+      <div>
+        <h5>Topological Sort</h5>
+        <p>Linear ordering of vertices for DAG.</p>
+        <p><strong>Time:</strong> O(V + E)</p>
+      </div>
+      <a href="topological.html" class="btn btn-select mt-3">Visualize</a>
+    </div>
+  </div>
+
+</div>
+
+
+</div>
+
+</div>
+
+<script>
+document.getElementById("searchInput").addEventListener("keyup", function(){
+    let value = this.value.toLowerCase();
+    let cards = document.querySelectorAll(".algorithm-card");
+
+    cards.forEach(card => {
+        let text = card.innerText.toLowerCase();
+        card.style.display = text.includes(value) ? "" : "none";
+    });
+});
+</script>
+
+</body>
+</html>

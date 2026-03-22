@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>BST Visualizer</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+}
+
+.container{
+    width:90%;
+    margin:auto;
+    text-align:center;
+}
+
+h1{
+    color:white;
+    margin:20px 0;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    margin:20px auto;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+
+button{
+    padding:10px 18px;
+    margin:6px;
+    border:none;
+    border-radius:6px;
+    background:#4e73df;
+    color:white;
+    cursor:pointer;
+}
+
+#treeWrapper{
+    position:relative;
+    margin-top:30px;
+}
+
+#tree{
+    display:flex;
+    justify-content:center;
+}
+
+.node{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    margin:20px;
+}
+
+.circle{
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    background:#4e73df;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+}
+
+.children{
+    display:flex;
+    gap:40px;
+}
+
+svg{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>BST Visualizer</h1>
+
+<div class="card">
+
+<input id="numbers" placeholder="5,3,8,1">
+<button onclick="setArray()">Set</button>
+<button onclick="randomArray()">Random</button>
+
+<br><br>
+
+<button onclick="start()">Insert in BST</button>
+
+<div id="treeWrapper">
+    <svg id="edges"></svg>
+    <div id="tree"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+
+let arr=[];
+let root=null;
+
+class Node{
+    constructor(val){
+        this.val=val;
+        this.left=null;
+        this.right=null;
+        this.el=null;
+    }
+}
+
+// INPUT
+function setArray(){
+    let input=document.getElementById("numbers").value.trim();
+    arr=input.split(",").map(x=>Number(x.trim())).filter(x=>!isNaN(x));
+}
+
+// RANDOM
+function randomArray(){
+    arr=[];
+    for(let i=0;i<6;i++){
+        arr.push(Math.floor(Math.random()*50)+1);
+    }
+    alert("Click Insert in BST");
+}
+
+// INSERT
+function insert(root,val){
+    if(!root) return new Node(val);
+
+    if(val<root.val){
+        root.left=insert(root.left,val);
+    }else{
+        root.right=insert(root.right,val);
+    }
+
+    return root;
+}
+
+// START
+function start(){
+    if(arr.length===0){
+        alert("Enter values first!");
+        return;
+    }
+
+    root=null;
+    arr.forEach(v=> root=insert(root,v));
+
+    drawTree();
+}
+
+// DRAW TREE (STRUCTURE)
+function drawTree(){
+
+    let container=document.getElementById("tree");
+    container.innerHTML="";
+    document.getElementById("edges").innerHTML="";
+
+    function build(node){
+        if(!node) return null;
+
+        let div=document.createElement("div");
+        div.className="node";
+
+        let circle=document.createElement("div");
+        circle.className="circle";
+        circle.innerText=node.val;
+
+        node.el=circle;
+
+        div.appendChild(circle);
+
+        let children=document.createElement("div");
+        children.className="children";
+
+        let left=build(node.left);
+        let right=build(node.right);
+
+        if(left) children.appendChild(left);
+        if(right) children.appendChild(right);
+
+        if(left || right) div.appendChild(children);
+
+        return div;
+    }
+
+    container.appendChild(build(root));
+
+    setTimeout(drawEdges,100);
+}
+
+// DRAW EDGES (REAL FIX)
+function drawEdges(){
+
+    let svg=document.getElementById("edges");
+    svg.innerHTML="";
+
+    function connect(parent){
+
+        if(!parent) return;
+
+        if(parent.left){
+            createLine(parent.el, parent.left.el);
+            connect(parent.left);
+        }
+
+        if(parent.right){
+            createLine(parent.el, parent.right.el);
+            connect(parent.right);
+        }
+    }
+
+    connect(root);
+}
+
+// CREATE LINE
+function createLine(a,b){
+
+    let svg=document.getElementById("edges");
+
+    let rect1=a.getBoundingClientRect();
+    let rect2=b.getBoundingClientRect();
+    let svgRect=svg.getBoundingClientRect();
+
+    let x1=rect1.left + rect1.width/2 - svgRect.left;
+    let y1=rect1.bottom - svgRect.top;
+
+    let x2=rect2.left + rect2.width/2 - svgRect.left;
+    let y2=rect2.top - svgRect.top;
+
+    let line=document.createElementNS("http://www.w3.org/2000/svg","line");
+
+    line.setAttribute("x1",x1);
+    line.setAttribute("y1",y1);
+    line.setAttribute("x2",x2);
+    line.setAttribute("y2",y2);
+    line.setAttribute("stroke","black");
+    line.setAttribute("stroke-width","2");
+
+    svg.appendChild(line);
+}
+
+</script>
+
+</body>
+</html>

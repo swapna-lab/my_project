@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Binary Search Visualizer</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+}
+.container{width:90%;margin:auto;text-align:center;}
+h1{color:white;margin:20px 0;}
+.card{
+    background:white;
+    padding:25px;
+    margin:20px auto;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+button{
+    padding:10px 18px;
+    margin:6px;
+    border:none;
+    border-radius:6px;
+    background:#4e73df;
+    color:white;
+    cursor:pointer;
+}
+#bars{
+    height:220px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    margin-top:30px; /* FIXED */
+}
+.bar{
+    width:30px;
+    margin:4px;
+    background:#4e73df;
+    color:white;
+    text-align:center;
+    border-radius:5px;
+}
+.legend{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:20px;
+}
+.legend div{padding:8px 12px;border-radius:6px;color:white;}
+#explain{display:none;text-align:left;}
+pre{background:#f4f4f4;padding:15px;border-radius:8px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Binary Search Visualizer</h1>
+
+<!-- Back Button -->
+<div style="margin:20px 0;">
+  <button onclick="window.location.href='home.html'">Back to Home</button>
+</div>
+
+<div class="card">
+
+<input id="numbers" placeholder="Enter numbers e.g. 5,3,8,1">
+<button onclick="setArray()">Set</button>
+<button onclick="randomArray()">Random</button>
+
+<br><br>
+
+<input id="target" placeholder="Enter element to search">
+
+<br><br>
+
+<button onclick="start()">Start</button>
+<button onclick="pause()">Pause/Resume</button>
+<button onclick="reset()">Restart</button>
+
+<br><br>
+
+Speed:
+<input type="range" id="speed" min="100" max="2000" value="600">
+
+<div id="bars"></div>
+
+<div id="statusText" style="margin-top:15px; font-weight:bold;"></div>
+
+<br>
+<button onclick="toggleExplanation()">Show Explanation</button>
+
+<div class="legend">
+<div style="background:#4e73df;">Array</div>
+<div style="background:orange;">Middle</div>
+<div style="background:red;">Discarded</div>
+<div style="background:green;">Found</div>
+<div style="background:purple;">Search Range</div>
+</div>
+
+</div>
+
+<div class="card" id="explain">
+
+<h2>📘 Binary Search Explanation</h2>
+
+<p>Binary Search works only on sorted arrays and divides search space into half.</p>
+
+<h3>Steps:</h3>
+<ol>
+<li>Sort the array</li>
+<li>Find middle</li>
+<li>If match → found</li>
+<li>If smaller → search right</li>
+<li>If larger → search left</li>
+</ol>
+
+<h3>Time Complexity:</h3>
+<ul>
+<li><strong>Best:</strong> O(1)</li>
+<li><strong>Average:</strong> O(log n)</li>
+<li><strong>Worst:</strong> O(log n)</li>
+</ul>
+
+<h3>Space Complexity:</h3>
+<ul>
+<li>O(1)</li>
+</ul>
+
+</div>
+
+</div>
+
+<script>
+
+let arr=[];
+let running=false;
+let paused=false;
+
+let bars=document.getElementById("bars");
+let numbers=document.getElementById("numbers");
+let statusText=document.getElementById("statusText");
+let explain=document.getElementById("explain");
+let speed=document.getElementById("speed");
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function getDelay(){ return parseInt(speed.value); }
+
+function setArray(){
+    if(numbers.value.trim()===""){
+        alert("Enter numbers first!");
+        return;
+    }
+
+    arr = numbers.value.split(",").map(Number);
+
+    if(arr.some(isNaN)){
+        alert("Invalid input!");
+        arr=[];
+        return;
+    }
+
+    arr.sort((a,b)=>a-b);
+    draw();
+}
+
+function randomArray(){
+    arr=[];
+    for(let i=0;i<8;i++) arr.push(Math.floor(Math.random()*50)+10);
+    arr.sort((a,b)=>a-b);
+    draw();
+}
+
+function draw(){
+    bars.innerHTML="";
+    let max=Math.max(...arr);
+
+    arr.forEach(v=>{
+        let d=document.createElement("div");
+        d.className="bar";
+        d.style.height=(v/max)*200+"px";
+        d.innerText=v;
+        bars.appendChild(d);
+    });
+}
+
+async function start(){
+
+if(running) return;
+
+if(arr.length===0){
+    alert("Enter array first!");
+    return;
+}
+
+let target=parseInt(document.getElementById("target").value);
+
+if(isNaN(target)){
+    alert("Enter search element!");
+    return;
+}
+
+running=true;
+paused=false;
+draw();
+
+let low=0, high=arr.length-1;
+let barsEl=document.getElementsByClassName("bar");
+
+while(low<=high){
+
+    while(paused) await sleep(100);
+
+    let mid=Math.floor((low+high)/2);
+
+    for(let i=low;i<=high;i++){
+        barsEl[i].style.background="purple";
+    }
+
+    barsEl[mid].style.background="orange";
+
+    statusText.innerText="Checking " + arr[mid];
+
+    await sleep(getDelay());
+
+    if(arr[mid]===target){
+        barsEl[mid].style.background="green";
+        statusText.innerText="Found at index " + mid;
+        running=false;
+        return;
+    }
+
+    if(arr[mid] < target){
+
+        for(let i=low;i<=mid;i++){
+            barsEl[i].style.background="red";
+        }
+
+        low=mid+1;
+
+    } else {
+
+        for(let i=mid;i<=high;i++){
+            barsEl[i].style.background="red";
+        }
+
+        high=mid-1;
+    }
+
+    await sleep(getDelay());
+
+    draw();
+    barsEl=document.getElementsByClassName("bar");
+}
+
+statusText.innerText="Element not found";
+running=false;
+}
+
+function pause(){ paused=!paused; }
+function reset(){ location.reload(); }
+
+function toggleExplanation(){
+    explain.style.display =
+    explain.style.display==="none"?"block":"none";
+}
+
+</script>
+
+</body>
+</html>

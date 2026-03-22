@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Selection Sort Visualizer</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+}
+.container{width:90%;margin:auto;text-align:center;}
+h1{color:white;margin:20px 0;}
+.card{
+    background:white;
+    padding:25px;
+    margin:20px auto;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+button{
+    padding:10px 18px;
+    margin:6px;
+    border:none;
+    border-radius:6px;
+    background:#4e73df;
+    color:white;
+    cursor:pointer;
+}
+#bars{
+    height:220px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    margin-top:30px;
+    overflow:hidden;  /* prevents overflow */
+}
+.bar{
+    width:30px;
+    margin:4px;
+    background:#4e73df;
+    color:white;
+    text-align:center;
+    border-radius:5px;
+}
+.card button{
+    margin-top:10px;
+}
+.controls{
+    margin-bottom:20px;
+}
+.legend{display:flex;justify-content:center;gap:15px;margin-top:20px;}
+.legend div{padding:8px 12px;border-radius:6px;color:white;}
+#explain{display:none;text-align:left;}
+pre{background:#f4f4f4;padding:15px;border-radius:8px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Selection Sort Visualizer</h1>
+
+<div style="margin:20px 0;">
+  <button onclick="window.location.href='home.html'">
+    <i class="bi bi-house-door-fill"></i> Back to Home
+  </button>
+</div>
+
+<div class="card">
+
+<input id="numbers" placeholder="Enter numbers e.g. 5,3,8,1">
+<button onclick="setArray()">Set</button>
+<button onclick="randomArray()">Random</button>
+
+<br><br>
+
+<button onclick="start()">Start</button>
+<button onclick="pause()">Pause</button>
+<button onclick="reset()">Restart</button>
+
+<br><br>
+
+Speed:
+<input type="range" id="speed" min="200" max="1000" value="600">
+
+<div id="bars"></div>
+
+<div id="statusText" style="margin-top:15px; font-weight:bold;"></div>
+
+<br>
+<button onclick="toggleExplanation()">Show Explanation</button>
+
+<div class="legend">
+<div style="background:#4e73df;">Unsorted</div>
+<div style="background:orange;">Comparing</div>
+<div style="background:red;">Swapping</div>
+<div style="background:green;">Sorted</div>
+<div style="background:purple;">Current Minimum</div>
+</div>
+
+</div>
+
+<div class="card" id="explain">
+
+<h2>📘 Selection Sort Explanation</h2>
+
+<p>
+Selection Sort repeatedly finds the smallest element from the unsorted part
+and places it at the beginning.
+</p>
+
+<h3>Steps:</h3>
+<ol>
+<li>Select first element</li>
+<li>Find smallest element in remaining array</li>
+<li>Swap with first element</li>
+<li>Repeat for next position</li>
+</ol>
+
+<h3>Pseudocode:</h3>
+<pre>
+for i = 0 to n-1
+  min = i
+  for j = i+1 to n
+    if arr[j] < arr[min]
+       min = j
+  swap(arr[i], arr[min])
+</pre>
+
+<h3>Complexity:</h3>
+<ul>
+<li>O(n²)</li>
+</ul>
+
+</div>
+
+</div>
+
+<script>
+
+let arr=[];
+let running=false;
+let paused=false;
+
+let bars = document.getElementById("bars");
+let numbers = document.getElementById("numbers");
+let statusText = document.getElementById("statusText");
+let explain = document.getElementById("explain");
+let speed = document.getElementById("speed");
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function getDelay(){ return parseInt(speed.value); }
+
+function setArray(){
+    arr=numbers.value.split(",").map(Number);
+    draw();
+}
+
+function randomArray(){
+    arr=[];
+    for(let i=0;i<8;i++) arr.push(Math.floor(Math.random()*50)+10);
+    draw();
+}
+
+function draw(){
+    bars.innerHTML="";
+
+    let max = Math.max(...arr); // find largest value
+
+    arr.forEach(v=>{
+        let d=document.createElement("div");
+        d.className="bar";
+
+        // scale height properly inside 200px
+        let height = (v / max) * 200;
+        d.style.height = height + "px";
+
+        d.innerText=v;
+        bars.appendChild(d);
+    });
+}
+
+async function start(){
+
+if(running || arr.length===0) return;
+running=true;
+
+let barsEl=document.getElementsByClassName("bar");
+
+for(let i=0;i<arr.length;i++){
+
+    let min=i;
+    barsEl[min].style.background="purple";
+
+    for(let j=i+1;j<arr.length;j++){
+
+        while(paused) await sleep(100);
+
+        barsEl[j].style.background="orange";
+        statusText.innerText="Comparing "+arr[j]+" with current minimum "+arr[min];
+
+        await sleep(getDelay());
+
+        if(arr[j] < arr[min]){
+            barsEl[min].style.background="#4e73df";
+            min=j;
+            barsEl[min].style.background="purple";
+        }
+
+        barsEl[j].style.background="#4e73df";
+    }
+
+    barsEl[i].style.background="red";
+    barsEl[min].style.background="red";
+
+    statusText.innerText="Swapping "+arr[i]+" with "+arr[min];
+    await sleep(getDelay());
+
+    [arr[i],arr[min]]=[arr[min],arr[i]];
+    draw();
+
+    barsEl=document.getElementsByClassName("bar");
+    barsEl[i].style.background="green";
+}
+
+statusText.innerText="Sorting Completed!";
+running=false;
+}
+
+function pause(){ paused=!paused; }
+function reset(){ location.reload(); }
+function toggleExplanation(){
+    explain.style.display = explain.style.display==="none"?"block":"none";
+}
+
+</script>
+
+</body>
+</html>

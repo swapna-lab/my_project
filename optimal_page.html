@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Optimal Page Replacement</title>
+<style>
+body{
+    font-family: Arial;
+    text-align:center;
+    background:#f0f4f7;
+    padding-bottom:50px;
+}
+
+input{
+    padding:8px;
+    width:300px;
+    margin:5px;
+    border-radius:8px;
+}
+
+button{
+    padding:8px 15px;
+    border:none;
+    border-radius:6px;
+    background:#10658d;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.frame-box{
+    display:inline-block;
+    width:70px;
+    height:70px;
+    margin:8px;
+    line-height:70px;
+    font-size:20px;
+    border-radius:8px;
+    border:2px solid #10658d;
+    background:white;
+}
+
+.stats{
+    background:white;
+    width:60%;
+    margin:20px auto;
+    padding:15px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+pre{
+   background:white;
+    width:60%;
+    margin:20px auto;
+    padding:15px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+.back-btn{
+    position:absolute;
+    left:20px;
+    top:20px;
+}
+</style>
+</head>
+<body>
+<div style="margin:20px 0; text-align: left;">
+  <button onclick="window.location.href='home.html'" style="padding: 10px 18px; border: none; border-radius: 6px; background: #10658d; color: white; cursor: pointer;">
+    <i class="bi bi-house-door-fill"></i> Back to Home
+  </button>
+</div>
+<h2>Optimal Page Replacement</h2>
+
+Frames: <input type="number" id="frameCount" value="3"><br>
+Reference String (space separated):
+<input type="text" id="refString" placeholder="7 0 1 2 0 3 0 4"><br>
+
+<button onclick="nextStep()">Next</button>
+<button onclick="reset()">Reset</button>
+<h3 id="result"></h3>  
+<div id="frames"></div>
+<div class="stats">
+<p>Total Requests: <span id="total">0</span></p>
+<p>Total Hits: <span id="hits">0</span></p>
+<p>Total Misses: <span id="misses">0</span></p>
+<p>Hit Ratio: <span id="hitRatio">0</span></p>
+<p>Miss Ratio: <span id="missRatio">0</span></p>
+</div>
+<button onclick="toggleExplanation()">Show Explanation</button>
+<div id="explain" style="display:none; background:white; width:60%; margin:20px auto; padding:15px; border-radius:8px; text-align:left;">
+
+<h3>📘 Optimal Page Replacement Explanation</h3>
+
+<p>
+Optimal Page Replacement is the <b>best possible algorithm</b>.
+👉 It replaces the page that will <b>NOT be used for the longest time in future</b>.
+</p>
+
+<h4>How it works:</h4>
+<ol>
+<li>Check if page already exists → HIT</li>
+<li>If MISS →</li>
+<ul>
+<li>If empty frame available → insert page</li>
+<li>If full →</li>
+<ul>
+<li>Check future reference string</li>
+<li>Find next use of each page</li>
+<li>Replace page used farthest in future</li>
+</ul>
+</ul>
+</ol>
+
+<h4>Important Concept:</h4>
+<p>
+👉 Look into the <b>future</b> (reference string)<br>
+👉 Page used last in future = best candidate to remove<br>
+👉 If a page is never used again → remove immediately
+</p>
+
+<h4>Example:</h4>
+<pre>
+Frames = 3
+Reference = 7 0 1 2 0 3
+
+Step1: [7]
+Step2: [7 0]
+Step3: [7 0 1]
+Step4: Replace 7 → [2 0 1]
+(because 7 is not used again)
+</pre>
+
+<h4>Time Complexity:</h4>
+<ul>
+<li>O(n²) (checking future repeatedly)</li>
+</ul>
+
+<h4>Space Complexity:</h4>
+<ul>
+<li>O(frame size)</li>
+</ul>
+
+<h4>Why Optimal is special?</h4>
+<p>
+✔ Gives <b>minimum number of page faults</b><br>
+❌ Cannot be implemented in real systems (because future is unknown)
+</p>
+
+
+<h3>Pseudo Code</h3>
+<pre>
+For each page in reference string:
+    
+    If page is already in frames:
+        HIT
+
+    Else:
+        MISS
+
+        If empty frame exists:
+            Insert page
+
+        Else:
+            For each page in frames:
+                Find when it will be used next
+
+                If a page is not used again:
+                    Replace that page immediately
+
+            Replace the page whose next use is farthest in future
+</pre>
+</div>
+<script>
+
+let frames = [];
+let capacity = 3;
+let ref = [];
+let currentIndex = 0;
+
+let totalRequests = 0;
+let hitCount = 0;
+let missCount = 0;
+
+function init(){
+    capacity = parseInt(document.getElementById("frameCount").value);
+    let input = document.getElementById("refString").value.trim();
+    if(input === "") return;
+
+    ref = input.split(/\s+/).map(Number);
+
+    frames = [];
+    currentIndex = 0;
+    totalRequests = 0;
+    hitCount = 0;
+    missCount = 0;
+
+    displayFrames();
+    updateStats();
+}
+
+function displayFrames(){
+    let container = document.getElementById("frames");
+    container.innerHTML = "";
+
+    for(let i=0;i<capacity;i++){
+        let div = document.createElement("div");
+        div.className="frame-box";
+        div.innerText = frames[i] !== undefined ? frames[i] : "";
+        container.appendChild(div);
+    }
+}
+
+function updateStats(){
+    document.getElementById("total").innerText = totalRequests;
+    document.getElementById("hits").innerText = hitCount;
+    document.getElementById("misses").innerText = missCount;
+
+    let hitRatio = totalRequests ? (hitCount/totalRequests).toFixed(2) : 0;
+    let missRatio = totalRequests ? (missCount/totalRequests).toFixed(2) : 0;
+
+    document.getElementById("hitRatio").innerText = hitRatio;
+    document.getElementById("missRatio").innerText = missRatio;
+}
+
+function nextStep(){
+
+    if(currentIndex === 0) init();
+   if(currentIndex >= ref.length){
+
+    document.getElementById("result").className = "hit";
+    document.getElementById("result").innerText = 
+        "Simulation Completed ✅ | Total Hits: " 
+        + hitCount + " | Total Misses: " + missCount;
+
+    return;
+}
+
+    let page = ref[currentIndex];
+    totalRequests++;
+
+    let explanation = "";
+
+    if(frames.includes(page)){
+        explanation = "HIT – Page " + page + " already present.";
+        hitCount++;
+        document.getElementById("result").className="hit";
+    }
+    else{
+        explanation = "MISS – Page " + page + " not in frames. ";
+
+        if(frames.length < capacity){
+            frames.push(page);
+            explanation += "Inserted into empty frame.";
+        }
+        else{
+            let farthest = -1;
+            let replaceIndex = -1;
+
+            for(let j=0;j<frames.length;j++){
+
+                let nextUse = -1;
+
+                for(let k=currentIndex+1;k<ref.length;k++){
+                    if(ref[k] === frames[j]){
+                        nextUse = k;
+                        break;
+                    }
+                }
+
+                if(nextUse === -1){
+                    replaceIndex = j;
+                    break;
+                }
+
+                if(nextUse > farthest){
+                    farthest = nextUse;
+                    replaceIndex = j;
+                }
+            }
+
+            explanation += "Replaced page " + frames[replaceIndex] +
+                           " (used farthest in future).";
+
+            frames[replaceIndex] = page;
+        }
+
+        missCount++;
+        document.getElementById("result").className="miss";
+    }
+
+    document.getElementById("result").innerText = explanation;
+
+    displayFrames();
+    updateStats();
+
+    currentIndex++;
+}
+
+function reset(){
+    frames = [];
+    ref = [];
+    currentIndex = 0;
+    totalRequests = 0;
+    hitCount = 0;
+    missCount = 0;
+
+    document.getElementById("result").innerText="";
+    displayFrames();
+    updateStats();
+}
+function toggleExplanation(){
+    let ex = document.getElementById("explain");
+
+    if(ex.style.display === "none" || ex.style.display === ""){
+        ex.style.display = "block";
+    } else {
+        ex.style.display = "none";
+    }
+}
+</script>
+</body>
+</html>

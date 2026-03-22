@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Prim's Algorithm Visualizer</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+}
+.container{text-align:center;width:90%;margin:auto;}
+h1{color:white;margin:20px 0;}
+.card{
+    background:white;
+    padding:20px;
+    margin:20px auto;
+    border-radius:12px;
+}
+
+/* GRAPH NODES */
+#graph{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-top:80px;
+}
+.node{
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    background:#4e73df;
+    color:white;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    margin:15px;
+    font-size:12px;
+}
+
+.legend{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:20px;
+}
+.legend div{
+    padding:8px 12px;
+    border-radius:6px;
+    color:white;
+}
+
+#explain{display:none;text-align:left;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- Top Back to Home Button -->
+<div style="margin:20px 0;">
+  <button onclick="window.location.href='home.html'">
+    <i class="bi bi-house-door-fill"></i> Back to Home
+  </button>
+</div>
+
+<h1>Prim's Algorithm Visualizer</h1>
+
+<div class="card">
+
+<button onclick="start()">Start</button>
+<button onclick="pause()">Pause</button>
+<button onclick="reset()">Restart</button>
+
+<br><br>
+
+Speed:
+<input type="range" id="speed" min="200" max="1200" value="700">
+
+<div id="graph"></div>
+
+<div id="statusText" style="margin-top:20px;font-weight:bold;"></div>
+
+<br>
+<button onclick="toggleExplanation()">Show Explanation</button>
+
+<div class="legend">
+<div style="background:#4e73df;">Unvisited</div>
+<div style="background:orange;">Current Node</div>
+<div style="background:red;">Relaxing Edge</div>
+<div style="background:green;">Finalized</div>
+</div>
+
+</div>
+
+<div class="card" id="explain">
+
+<h2>📘 Prim’s Algorithm</h2>
+
+<p>
+Prim's algorithm builds a Minimum Spanning Tree by selecting edges with minimum weight,
+starting from a source node.
+</p>
+
+<h3>Steps:</h3>
+<ol>
+<li>Initialize key of source = 0, others = ∞</li>
+<li>Pick node with smallest key</li>
+<li>Update neighbors' keys if smaller edge found</li>
+<li>Repeat until all nodes included</li>
+</ol>
+
+<h3>Pseudocode:</h3>
+<pre>
+key[source]=0
+while nodes left:
+  pick min key node
+  for neighbors:
+    if edge < key[nei]:
+      key[nei] = edge
+      parent[nei] = node
+</pre>
+
+<h3>Concept:</h3>
+<p>
+Greedily selects the smallest edge connecting the current MST to remaining nodes.
+</p>
+
+</div>
+
+</div>
+
+<script>
+
+let running=false;
+let paused=false;
+
+let graphDiv = document.getElementById("graph");
+let statusText = document.getElementById("statusText");
+let explain = document.getElementById("explain");
+let speed = document.getElementById("speed");
+
+// weighted graph
+let graph={
+    0:{1:4,2:1},
+    1:{0:4,3:1},
+    2:{0:1,1:2,3:5},
+    3:{1:1,2:5}
+};
+
+let key={};
+let parent={};
+let visited={};
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function getDelay(){ return parseInt(speed.value); }
+
+function draw(){
+    graphDiv.innerHTML="";
+    for(let i in graph){
+        let d=document.createElement("div");
+        d.className="node";
+        d.id="node"+i;
+        d.innerHTML = i + "<br>∞";
+        graphDiv.appendChild(d);
+    }
+}
+
+async function start(){
+
+if(running) return;
+running=true;
+
+for(let i in graph){
+    key[i]=Infinity;
+    visited[i]=false;
+    parent[i]=-1;
+}
+
+key[0]=0;
+updateUI();
+
+while(true){
+
+    while(paused) await sleep(100);
+
+    let minNode=null;
+
+    for(let i in graph){
+        if(!visited[i] && (minNode===null || key[i]<key[minNode])){
+            minNode=i;
+        }
+    }
+
+    if(minNode===null) break;
+
+    let el=document.getElementById("node"+minNode);
+    el.style.background="orange";
+
+    statusText.innerText =
+    "Selecting node " + minNode +
+    " with minimum key = " + key[minNode];
+
+    await sleep(getDelay());
+
+    visited[minNode]=true;
+    el.style.background="green";
+
+    for(let nei in graph[minNode]){
+
+        let weight=graph[minNode][nei];
+
+        document.getElementById("node"+nei).style.background="red";
+
+        statusText.innerText =
+        "Checking edge: " + minNode + " → " + nei +
+        " (weight " + weight + ")";
+
+        await sleep(getDelay());
+
+        if(!visited[nei] && weight < key[nei]){
+
+            statusText.innerText =
+            "Update: " + weight +
+            " < " + key[nei] +
+            " → Updating key of node " + nei;
+
+            key[nei]=weight;
+            parent[nei]=minNode;
+
+        } else {
+
+            statusText.innerText =
+            "No update: edge " + weight +
+            " is not smaller than key " + key[nei];
+        }
+
+        await sleep(getDelay());
+        updateUI();
+    }
+}
+
+statusText.innerText="MST Completed!";
+running=false;
+}
+
+function updateUI(){
+    for(let i in key){
+        let val = key[i]===Infinity ? "∞" : key[i];
+        document.getElementById("node"+i).innerHTML = i + "<br>" + val;
+    }
+}
+
+function pause(){ paused=!paused; }
+function reset(){ location.reload(); }
+function toggleExplanation(){
+    explain.style.display = explain.style.display==="none"?"block":"none";
+}
+
+window.onload=draw;
+
+</script>
+
+</body>
+</html>

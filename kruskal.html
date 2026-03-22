@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kruskal Algorithm Visualizer</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+}
+.container{text-align:center;width:90%;margin:auto;}
+h1{color:white;margin:20px 0;}
+.card{
+    background:white;
+    padding:20px;
+    margin:20px auto;
+    border-radius:12px;
+}
+
+#graph{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-top:80px;
+}
+.node{
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    background:#4e73df;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:15px;
+    font-weight:bold;
+}
+
+.legend{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:20px;
+}
+.legend div{
+    padding:8px 12px;
+    border-radius:6px;
+    color:white;
+}
+
+#explain{display:none;text-align:left;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- Top Back to Home Button -->
+<div style="margin:20px 0;">
+  <button onclick="window.location.href='home.html'">
+    <i class="bi bi-house-door-fill"></i> Back to Home
+  </button>
+</div>
+
+<h1>Kruskal Algorithm Visualizer</h1>
+
+<div class="card">
+
+<button onclick="start()">Start</button>
+<button onclick="pause()">Pause</button>
+<button onclick="reset()">Restart</button>
+
+<br><br>
+
+Speed:
+<input type="range" id="speed" min="200" max="1200" value="700">
+
+<div id="graph"></div>
+
+<div id="statusText" style="margin-top:20px;font-weight:bold;"></div>
+
+<br>
+<button onclick="toggleExplanation()">Show Explanation</button>
+
+<div class="legend">
+<div style="background:#4e73df;">Unvisited</div>
+<div style="background:orange;">Checking Edge</div>
+<div style="background:red;">Cycle Detected</div>
+<div style="background:green;">Selected (MST)</div>
+</div>
+
+</div>
+
+<div class="card" id="explain">
+
+<h2>📘 Kruskal’s Algorithm</h2>
+
+<p>
+Kruskal builds a Minimum Spanning Tree by selecting edges in increasing order,
+while avoiding cycles.
+</p>
+
+<h3>Steps:</h3>
+<ol>
+<li>Sort all edges by weight</li>
+<li>Pick smallest edge</li>
+<li>If no cycle → include</li>
+<li>If cycle → discard</li>
+</ol>
+
+<h3>Pseudocode:</h3>
+<pre>
+sort edges
+for each edge:
+  if no cycle:
+    add to MST
+</pre>
+
+<h3>Concept:</h3>
+<p>
+Cycle detection using Union-Find (Disjoint Set)
+</p>
+
+</div>
+
+</div>
+
+<script>
+
+let running=false;
+let paused=false;
+
+let graphDiv = document.getElementById("graph");
+let statusText = document.getElementById("statusText");
+let explain = document.getElementById("explain");
+let speed = document.getElementById("speed");
+
+// edges list
+let edges=[
+    {u:0,v:1,w:2},
+    {u:1,v:2,w:3},
+    {u:0,v:3,w:6},
+    {u:1,v:4,w:5},
+    {u:2,v:4,w:7}
+];
+
+let parent={};
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function getDelay(){ return parseInt(speed.value); }
+
+function find(x){
+    if(parent[x]===x) return x;
+    return parent[x]=find(parent[x]);
+}
+
+function union(x,y){
+    let px=find(x);
+    let py=find(y);
+    parent[px]=py;
+}
+
+function draw(){
+    graphDiv.innerHTML="";
+    for(let i=0;i<5;i++){
+        let d=document.createElement("div");
+        d.className="node";
+        d.id="node"+i;
+        d.innerText=i;
+        graphDiv.appendChild(d);
+    }
+}
+
+async function start(){
+
+if(running) return;
+running=true;
+
+// initialize DSU
+for(let i=0;i<5;i++) parent[i]=i;
+
+// sort edges
+edges.sort((a,b)=>a.w-b.w);
+
+for(let e of edges){
+
+    while(paused) await sleep(100);
+
+    let u=e.u, v=e.v, w=e.w;
+
+    document.getElementById("node"+u).style.background="orange";
+    document.getElementById("node"+v).style.background="orange";
+
+    statusText.innerText =
+    "Checking edge " + u + " → " + v +
+    " (weight " + w + ")";
+
+    await sleep(getDelay());
+
+    let pu=find(u);
+    let pv=find(v);
+
+    if(pu !== pv){
+
+        statusText.innerText =
+        "No cycle → Adding edge " + u + "-" + v +
+        " to MST";
+
+        union(u,v);
+
+        document.getElementById("node"+u).style.background="green";
+        document.getElementById("node"+v).style.background="green";
+
+    } else {
+
+        statusText.innerText =
+        "Cycle detected → Skipping edge " + u + "-" + v;
+
+        document.getElementById("node"+u).style.background="red";
+        document.getElementById("node"+v).style.background="red";
+    }
+
+    await sleep(getDelay());
+}
+
+statusText.innerText="MST Completed!";
+running=false;
+}
+
+function pause(){ paused=!paused; }
+function reset(){ location.reload(); }
+function toggleExplanation(){
+    explain.style.display = explain.style.display==="none"?"block":"none";
+}
+
+window.onload=draw;
+
+</script>
+
+</body>
+</html>

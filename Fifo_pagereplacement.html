@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>FIFO Page Replacement</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    text-align:center;
+    background:#f0f4f7;
+}
+
+h2{ margin-top:20px; }
+
+input{
+    padding:8px;
+    width:150px;
+    border-radius:5px;
+    border:1px solid #888;
+    margin:5px;
+}
+
+button{
+    padding:8px 15px;
+    border:none;
+    border-radius:6px;
+    background:#166271;
+    color:white;
+    cursor:pointer;
+    margin:5px;
+}
+
+#frames{ margin-top:25px; }
+
+.frame-box{
+    display:inline-block;
+    width:70px;
+    height:70px;
+    border-radius:8px;
+    border:2px solid #166271;
+    margin:8px;
+    line-height:70px;
+    font-weight:bold;
+    font-size:20px;
+    background:white;
+}
+
+.hit{ color:green; font-weight:bold; }
+.miss{ color:red; font-weight:bold; }
+
+.stats{
+    background:white;
+    width:60%;
+    margin:20px auto;
+    padding:15px;
+    border-radius:8px;
+}
+
+#explain{
+    display:none;
+    text-align:left;
+    background:white;
+    width:60%;
+    margin:20px auto;
+    padding:15px;
+    border-radius:8px;
+}
+</style>
+
+</head>
+<body>
+
+<h2>FIFO Page Replacement</h2>
+
+<!-- Back -->
+<button onclick="window.location.href='home.html'">Back to Home</button>
+
+<br><br>
+
+Frames: <input type="number" id="frameCount" value="3">
+
+<br>
+
+Enter Page: <input type="number" id="pageInput">
+<button onclick="nextStep()">Next</button>
+<button onclick="reset()">Reset</button>
+<button onclick="finishSimulation()">Finish</button>
+
+<h3 id="result"></h3>
+
+<div id="frames"></div>
+<!-- Stats -->
+<div class="stats">
+<h3>Statistics</h3>
+<p>Total Requests: <span id="total">0</span></p>
+<p>Total Hits: <span id="hits">0</span></p>
+<p>Total Misses: <span id="misses">0</span></p>
+</div>
+
+<!-- Explanation Button -->
+<button onclick="toggleExplanation()">Show Explanation</button>
+
+<!-- Explanation Section -->
+<div id="explain">
+
+<h3>📘 FIFO Explanation</h3>
+
+<p>
+FIFO (First In First Out) means:
+👉 The page that entered first will be removed first.
+</p>
+
+<h4>How it works:</h4>
+<ol>
+<li>Check if page already exists → HIT</li>
+<li>If not → MISS</li>
+<li>If empty frame available → insert page</li>
+<li>If full → replace oldest page (FIFO rule)</li>
+</ol>
+
+<h4>Pointer (Important Concept):</h4>
+<p>
+👉 Pointer shows which page will be replaced next  
+👉 It moves in circular order (0 → 1 → 2 → 0 → ...)
+</p>
+
+<h4>Example:</h4>
+<pre>
+Frames = 3
+Pages = 1 2 3 4
+
+Step1: [1]
+Step2: [1 2]
+Step3: [1 2 3]
+Step4: Replace 1 → [4 2 3]
+</pre>
+
+<h4>Complexity:</h4>
+<ul>
+<li>Time Complexity: O(n)</li>
+<li>Space Complexity: O(frame size)</li>
+</ul>
+
+</div>
+
+
+<script>
+
+let frames = [];
+let capacity = 3;
+let pointer = 0;
+
+let totalRequests = 0;
+let hitCount = 0;
+let missCount = 0;
+
+function init(){
+    capacity = parseInt(document.getElementById("frameCount").value);
+    frames = [];
+    pointer = 0;
+    displayFrames();
+}
+
+function displayFrames(){
+    let container = document.getElementById("frames");
+    container.innerHTML="";
+    for(let i=0;i<capacity;i++){
+        let div=document.createElement("div");
+        div.className="frame-box";
+        div.innerText = frames[i] !== undefined ? frames[i] : "";
+        container.appendChild(div);
+    }
+}
+
+function updateStats(){
+    document.getElementById("total").innerText = totalRequests;
+    document.getElementById("hits").innerText = hitCount;
+    document.getElementById("misses").innerText = missCount;
+}
+
+function nextStep(){
+
+    if(frames.length==0) init();
+
+    let page = parseInt(document.getElementById("pageInput").value);
+
+    if(isNaN(page)){
+        alert("Enter a page number!");
+        return;
+    }
+
+    totalRequests++;
+
+    if(frames.includes(page)){
+        document.getElementById("result").className="hit";
+        document.getElementById("result").innerText =
+        "HIT → Page already in memory";
+        hitCount++;
+    }
+    else{
+        document.getElementById("result").className="miss";
+
+        if(frames.length < capacity){
+            frames.push(page);
+            document.getElementById("result").innerText =
+            "MISS → Inserted in empty frame";
+        }
+        else{
+            document.getElementById("result").innerText =
+            "MISS → Replaced page " + frames[pointer] +
+            " (FIFO rule)";
+            frames[pointer] = page;
+            pointer = (pointer + 1) % capacity;
+        }
+
+        missCount++;
+    }
+
+    displayFrames();
+    updateStats();
+    document.getElementById("pageInput").value="";
+}
+
+function finishSimulation(){
+    document.getElementById("result").innerText =
+    "Completed ✅ Total Requests: " + totalRequests +
+    " | Hits: " + hitCount +
+    " | Misses: " + missCount;
+}
+
+function reset(){
+    frames=[];
+    pointer=0;
+    totalRequests=0;
+    hitCount=0;
+    missCount=0;
+    document.getElementById("result").innerText="";
+    displayFrames();
+    updateStats();
+}
+
+function toggleExplanation(){
+    let ex=document.getElementById("explain");
+    ex.style.display = ex.style.display==="none" ? "block" : "none";
+}
+
+init();
+
+</script>
+
+</body>
+</html>
